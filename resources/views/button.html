@@ -1,0 +1,78 @@
+{#
+    Razorpay Checkout: a "Pay" button that opens Checkout, and the form that posts the payment back.
+
+    Include it in a view of your own, passing `checkout.data()`:
+
+        {% include "razorpay::button" %}
+
+    Set `razorpay_auto_open = true` before including it to open Checkout as the page loads.
+    Override it by placing a file at resources/views/vendor/razorpay/button.html.
+#}
+<div class="razorpay-checkout" data-razorpay-checkout>
+    <form method="POST" action="{{ razorpay.callback_url }}" data-razorpay-form hidden>
+        {{ csrf_field() }}
+    </form>
+
+    <button type="button" class="razorpay-pay" data-razorpay-pay>
+        {{ razorpay_button_label | default("Pay now") }}
+    </button>
+
+    <p class="razorpay-error" role="alert" data-razorpay-error hidden></p>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js" nonce="{{ csp_nonce() }}"></script>
+    <script nonce="{{ csp_nonce() }}">
+        (function () {
+            var root = document.currentScript.closest("[data-razorpay-checkout]");
+            var form = root.querySelector("[data-razorpay-form]");
+            var button = root.querySelector("[data-razorpay-pay]");
+            var error = root.querySelector("[data-razorpay-error]");
+            var options = {{ razorpay.options | tojson }};
+
+            function field(name, value) {
+                if (!value) return;
+                var input = document.createElement("input");
+                input.type = "hidden";
+                input.name = name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            options.handler = function (response) {
+                button.disabled = true;
+                field("razorpay_payment_id", response.razorpay_payment_id);
+                field("razorpay_order_id", response.razorpay_order_id);
+                field("razorpay_subscription_id", response.razorpay_subscription_id);
+                field("razorpay_signature", response.razorpay_signature);
+                form.submit();
+            };
+
+            options.modal = {
+                ondismiss: function () {
+                    button.disabled = false;
+                }
+            };
+
+            var checkout = new Razorpay(options);
+
+            checkout.on("payment.failed", function (response) {
+                error.textContent = response.error && response.error.description
+                    ? response.error.description
+                    : "The payment failed. Please try again.";
+                error.hidden = false;
+                button.disabled = false;
+            });
+
+            function open() {
+                error.hidden = true;
+                button.disabled = true;
+                checkout.open();
+            }
+
+            button.addEventListener("click", open);
+
+            {% if razorpay_auto_open %}
+            open();
+            {% endif %}
+        })();
+    </script>
+</div>

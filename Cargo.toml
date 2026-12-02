@@ -1,0 +1,33 @@
+[package]
+name = "laravel-rust-razorpay"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Razorpay payments for Laravel for Rust: API client, Checkout, signature verification and webhooks."
+license = "MIT"
+repository = "https://github.com/indiafirstlab/laravel-rust-razorpay"
+homepage = "https://github.com/indiafirstlab/laravel-rust-razorpay"
+documentation = "https://docs.rs/laravel-rust-razorpay"
+readme = "README.md"
+keywords = ["laravel", "razorpay", "payments", "upi", "india"]
+categories = ["web-programming", "api-bindings"]
+include = ["src/**", "resources/**", "tests/**", "Cargo.toml", "README.md", "LICENSE.md"]
+
+[lib]
+name = "razorpay"
+
+[dependencies]
+# Keep the framework's default features off so installing this package doesn't force
+# Inertia or MiniJinja onto the application: the application supplies the view engine.
+laravel-rust = { version = "0.1.4", default-features = false }
+hex = "0.4.3"
+hmac = "0.13.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.11.3"
+thiserror = "2.0.21"
+tracing = "0.1"
+
+[dev-dependencies]
+# The checkout view is a MiniJinja template, so the package's own tests need the engine.
+laravel-rust = { version = "0.1.4", default-features = false, features = ["minijinja"] }

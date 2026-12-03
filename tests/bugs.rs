@@ -143,3 +143,55 @@ async fn turning_the_callback_off_leaves_the_route_out(app: Application) {
         .await
         .assert_not_found();
 }
+
+// `null` fields made whole replies unreadable (found on `GET /v1/orders` with real keys).
+
+#[laravel::test(app = common::create)]
+async fn lists_with_null_fields_are_readable(app: Application) -> laravel::Result<()> {
+    let mut order = common::order("order_1", "created");
+    order["amount_paid"] = json!(null);
+
+    let _http = client::fake()
+        .with(
+            "api.razorpay.com/v1/orders*",
+            json!({ "entity": "collection", "count": 1, "items": [order] }),
+        )
+        .with(
+            "api.razorpay.com/v1/payment_links*",
+            json!({ "payment_links": null }),
+        );
+
+    let razorpay = app.resolve::<Razorpay>().await;
+    let params = razorpay::ListParams::new();
+
+    assert_eq!(
+        razorpay.orders().all(&params).await?.items[0].amount_paid,
+        0
+    );
+    assert!(razorpay.payment_links().all(&params).await?.is_empty());
+
+    Ok(())
+}
+
+#[laravel::test(app = common::create)]
+async fn webhooks_with_null_fields_dispatch_their_event(app: Application) {
+    let events = event::fake();
+
+    let mut order = common::order("order_1", "paid");
+    order["attempts"] = json!(null);
+
+    let body = json!({
+        "event": "order.paid",
+        "contains": null,
+        "created_at": null,
+        "payload": {
+            "payment": { "entity": common::payment("pay_1", "order_1", "captured") },
+            "order": { "entity": order },
+        },
+    })
+    .to_string();
+
+    post_webhook(&app, body).await.assert_ok();
+
+    events.assert_dispatched::<OrderPaid>();
+}

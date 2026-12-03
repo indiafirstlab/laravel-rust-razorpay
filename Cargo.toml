@@ -1,17 +1,16 @@
 [package]
 name = "laravel-rust-razorpay"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.99"
 description = "Razorpay payments for Laravel for Rust: API client, Checkout, signature verification and webhooks."
 license = "MIT"
 repository = "https://github.com/indiafirstlab/laravel-rust-razorpay"
-homepage = "https://github.com/indiafirstlab/laravel-rust-razorpay"
 documentation = "https://docs.rs/laravel-rust-razorpay"
 readme = "README.md"
 keywords = ["laravel", "razorpay", "payments", "upi", "india"]
 categories = ["web-programming", "api-bindings"]
-include = ["src/**", "resources/**", "tests/**", "Cargo.toml", "README.md", "LICENSE.md"]
+include = ["src/**/*.rs", "resources/**/*.html", "tests/**/*.rs", "tests/**/*.html", "README.md", "CHANGELOG.md", "LICENSE.md"]
 
 [lib]
 name = "razorpay"

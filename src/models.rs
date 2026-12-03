@@ -79,12 +79,13 @@ impl<'de> Deserialize<'de> for Notes {
 
 /// A page of entities, as list endpoints return them.
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(bound(deserialize = "T: Deserialize<'de>"))]
 pub struct Collection<T> {
     /// How many entities this page holds.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub count: u64,
     /// The entities.
-    #[serde(default = "Vec::new")]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub items: Vec<T>,
 }
 
@@ -285,13 +286,13 @@ pub struct Order {
     /// The amount, in the currency's smallest unit.
     pub amount: u64,
     /// How much of the amount is paid.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub amount_paid: u64,
     /// How much of the amount is still due.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub amount_due: u64,
     /// The ISO currency code, such as `INR`.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub currency: String,
     /// Your own reference for the order, such as an invoice number.
     #[serde(default)]
@@ -300,16 +301,16 @@ pub struct Order {
     #[serde(default)]
     pub offer_id: Option<String>,
     /// The order's status.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub status: OrderStatus,
     /// How many payments were attempted.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub attempts: u32,
     /// Your notes.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub notes: Notes,
     /// When the order was created.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub created_at: i64,
     /// Fields this crate doesn't model.
     #[serde(flatten)]
@@ -331,10 +332,10 @@ pub struct Payment {
     /// The amount, in the currency's smallest unit.
     pub amount: u64,
     /// The ISO currency code, such as `INR`.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub currency: String,
     /// The payment's status.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub status: PaymentStatus,
     /// The order the payment is for.
     #[serde(default)]
@@ -343,19 +344,19 @@ pub struct Payment {
     #[serde(default)]
     pub invoice_id: Option<String>,
     /// Whether the card was issued outside India.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub international: bool,
     /// How the customer paid: `card`, `netbanking`, `wallet`, `emi`, `upi` and so on.
     #[serde(default)]
     pub method: Option<String>,
     /// How much was refunded.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub amount_refunded: u64,
     /// `partial` or `full` once refunded.
     #[serde(default)]
     pub refund_status: Option<String>,
     /// Whether the payment was captured.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub captured: bool,
     /// A description of the payment.
     #[serde(default)]
@@ -382,7 +383,7 @@ pub struct Payment {
     #[serde(default)]
     pub customer_id: Option<String>,
     /// Your notes.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub notes: Notes,
     /// Razorpay's fee, including tax.
     #[serde(default)]
@@ -400,7 +401,7 @@ pub struct Payment {
     #[serde(default)]
     pub error_reason: Option<String>,
     /// When the payment was created.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub created_at: i64,
     /// Fields this crate doesn't model.
     #[serde(flatten)]
@@ -427,16 +428,16 @@ pub struct Refund {
     /// The amount refunded, in the currency's smallest unit.
     pub amount: u64,
     /// The ISO currency code, such as `INR`.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub currency: String,
     /// The refunded payment.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub payment_id: String,
     /// Your reference for the refund.
     #[serde(default)]
     pub receipt: Option<String>,
     /// The refund's status.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub status: RefundStatus,
     /// The speed you asked for.
     #[serde(default)]
@@ -445,10 +446,10 @@ pub struct Refund {
     #[serde(default)]
     pub speed_processed: Option<RefundSpeed>,
     /// Your notes.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub notes: Notes,
     /// When the refund was created.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub created_at: i64,
     /// Fields this crate doesn't model.
     #[serde(flatten)]
@@ -473,10 +474,10 @@ pub struct Customer {
     #[serde(default)]
     pub gstin: Option<String>,
     /// Your notes.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub notes: Notes,
     /// When the customer was created.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub created_at: i64,
     /// Fields this crate doesn't model.
     #[serde(flatten)]
@@ -505,13 +506,13 @@ pub struct PaymentLink {
     /// The amount, in the currency's smallest unit.
     pub amount: u64,
     /// How much is paid.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub amount_paid: u64,
     /// The ISO currency code, such as `INR`.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub currency: String,
     /// Whether the customer may pay in parts.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub accept_partial: bool,
     /// What the payment is for.
     #[serde(default)]
@@ -520,25 +521,25 @@ pub struct PaymentLink {
     #[serde(default)]
     pub reference_id: Option<String>,
     /// The URL to share with the customer.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub short_url: String,
     /// The link's status.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub status: PaymentLinkStatus,
     /// The customer the link is for.
     #[serde(default)]
     pub customer: Option<LinkCustomer>,
     /// Whether the link opens UPI apps directly.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub upi_link: bool,
     /// When the link expires, if it does.
     #[serde(default)]
     pub expire_by: Option<i64>,
     /// Your notes.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub notes: Notes,
     /// When the link was created.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub created_at: i64,
     /// Fields this crate doesn't model.
     #[serde(flatten)]
@@ -552,12 +553,12 @@ pub struct Item {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,
     /// The item's name.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub name: String,
     /// The amount, in the currency's smallest unit.
     pub amount: u64,
     /// The ISO currency code, such as `INR`.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub currency: String,
     /// A description of the item.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -570,19 +571,19 @@ pub struct Plan {
     /// The plan's ID, such as `plan_00000000000001`.
     pub id: String,
     /// How often the plan bills.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub period: Period,
     /// How many periods make one billing cycle.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub interval: u32,
     /// What each cycle charges.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub item: Item,
     /// Your notes.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub notes: Notes,
     /// When the plan was created.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub created_at: i64,
     /// Fields this crate doesn't model.
     #[serde(flatten)]
@@ -595,22 +596,22 @@ pub struct Subscription {
     /// The subscription's ID, such as `sub_00000000000001`.
     pub id: String,
     /// The plan it bills on.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub plan_id: String,
     /// The customer.
     #[serde(default)]
     pub customer_id: Option<String>,
     /// The subscription's status.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub status: SubscriptionStatus,
     /// How many of the plan's item each cycle charges for.
-    #[serde(default = "one")]
+    #[serde(default = "one", deserialize_with = "null_as_one")]
     pub quantity: u32,
     /// How many cycles it bills for in total.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub total_count: u32,
     /// How many cycles were paid.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub paid_count: u32,
     /// How many cycles remain.
     #[serde(default)]
@@ -637,13 +638,13 @@ pub struct Subscription {
     #[serde(default)]
     pub short_url: Option<String>,
     /// Whether a plan or quantity change is waiting for the end of the cycle.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub has_scheduled_changes: bool,
     /// Your notes.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub notes: Notes,
     /// When the subscription was created.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub created_at: i64,
     /// Fields this crate doesn't model.
     #[serde(flatten)]
@@ -659,6 +660,20 @@ impl Subscription {
 
 fn one() -> u32 {
     1
+}
+
+fn null_as_one<'de, D: Deserializer<'de>>(deserializer: D) -> Result<u32, D::Error> {
+    Ok(Option::deserialize(deserializer)?.unwrap_or_else(one))
+}
+
+/// Razorpay sends `null` for some fields that have no value yet, which `default` alone refuses:
+/// it only covers fields that are missing.
+pub(crate) fn null_as_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Default + Deserialize<'de>,
+{
+    Ok(Option::deserialize(deserializer)?.unwrap_or_default())
 }
 
 #[cfg(test)]
@@ -700,5 +715,51 @@ mod tests {
         .unwrap();
 
         assert_eq!(payment.extra["acquirer_data"]["rrn"], "123");
+    }
+
+    #[test]
+    fn missing_values_may_be_null() {
+        let order: Order = serde_json::from_value(json!({
+            "id": "order_1", "amount": 1900, "amount_due": 1900, "amount_paid": null,
+            "currency": "INR", "status": "created", "notes": [],
+        }))
+        .unwrap();
+
+        assert_eq!(order.amount_paid, 0);
+    }
+
+    /// Read a `T` with only its required fields, write it back out to learn every field it has,
+    /// then read it again with all the others `null`.
+    fn read_with_nulls<T: serde::de::DeserializeOwned + Serialize>(required: Value) -> T {
+        let entity: T = serde_json::from_value(required.clone()).unwrap();
+        let mut fields = serde_json::to_value(entity).unwrap();
+
+        for (name, value) in fields.as_object_mut().unwrap() {
+            if required.get(name).is_none() {
+                *value = Value::Null;
+            }
+        }
+
+        serde_json::from_value(fields.clone())
+            .unwrap_or_else(|error| panic!("{}: {error}\n{fields}", std::any::type_name::<T>()))
+    }
+
+    #[test]
+    fn every_optional_field_of_every_entity_may_be_null() {
+        let required = json!({ "id": "id_1", "amount": 100 });
+
+        read_with_nulls::<Order>(required.clone());
+        read_with_nulls::<Payment>(required.clone());
+        read_with_nulls::<Refund>(required.clone());
+        read_with_nulls::<PaymentLink>(required.clone());
+        read_with_nulls::<Item>(json!({ "amount": 100 }));
+        read_with_nulls::<Customer>(json!({ "id": "cust_1" }));
+        read_with_nulls::<Plan>(json!({ "id": "plan_1" }));
+
+        let subscription: Subscription = read_with_nulls(json!({ "id": "sub_1" }));
+        assert_eq!(subscription.quantity, 1);
+
+        let page: Collection<Order> = read_with_nulls(json!({}));
+        assert!(page.items.is_empty());
     }
 }

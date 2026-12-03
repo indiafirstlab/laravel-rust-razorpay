@@ -416,7 +416,7 @@ impl PaymentLinks<'_> {
     pub async fn all(&self, params: &ListParams) -> Result<Vec<PaymentLink>> {
         #[derive(serde::Deserialize)]
         struct Page {
-            #[serde(default)]
+            #[serde(default, deserialize_with = "crate::models::null_as_default")]
             payment_links: Vec<PaymentLink>,
         }
 

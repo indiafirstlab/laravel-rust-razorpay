@@ -35,13 +35,13 @@ pub struct WebhookPayload {
     #[serde(default)]
     pub account_id: Option<String>,
     /// The entities in `payload`, such as `["payment"]`.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::models::null_as_default")]
     pub contains: Vec<String>,
     /// The entities, as `{"payment": {"entity": {..}}, ..}`.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::models::null_as_default")]
     pub payload: Value,
     /// When the event happened.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::models::null_as_default")]
     pub created_at: i64,
 }
 
